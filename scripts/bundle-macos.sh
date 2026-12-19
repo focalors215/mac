@@ -5,6 +5,7 @@
 #   scripts/bundle-macos.sh              # 编译当前架构，生成 dist/macps.app
 #   scripts/bundle-macos.sh --universal  # 同时编译 Apple 芯片和 Intel，生成通用版
 #   scripts/bundle-macos.sh --install    # 生成后复制到 /Applications
+#   scripts/bundle-macos.sh --dmg        # 另外生成 dist/macps-<版本>.dmg 安装镜像
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -13,11 +14,13 @@ APP_NAME="macps"
 BUNDLE_ID="local.macps"
 UNIVERSAL=0
 INSTALL=0
+DMG=0
 for arg in "$@"; do
   case "$arg" in
     --universal) UNIVERSAL=1 ;;
     --install) INSTALL=1 ;;
-    -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
+    --dmg) DMG=1 ;;
+    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
     *) echo "未知参数：$arg" >&2; exit 1 ;;
   esac
 done
@@ -87,6 +90,19 @@ PLIST
 codesign --force --deep --sign - "$APP" >/dev/null
 
 echo "已生成 $APP"
+
+if [[ $DMG == 1 ]]; then
+  # 镜像里放 macps.app 和一个指向“应用程序”文件夹的快捷方式，打开后拖进去即可安装
+  DMG_PATH="dist/$APP_NAME-$VERSION.dmg"
+  STAGE="$(mktemp -d)"
+  cp -R "$APP" "$STAGE/"
+  ln -s /Applications "$STAGE/Applications"
+  rm -f "$DMG_PATH"
+  hdiutil create -volname "$APP_NAME $VERSION" -srcfolder "$STAGE" \
+    -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG_PATH" >/dev/null
+  rm -rf "$STAGE"
+  echo "已生成 $DMG_PATH"
+fi
 
 if [[ $INSTALL == 1 ]]; then
   rm -rf "/Applications/$APP_NAME.app"

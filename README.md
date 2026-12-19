@@ -28,7 +28,17 @@
 | `⌘R` | 立即刷新 |
 | `⌦` 或 `⌘⌫` | 结束选中的进程（需确认） |
 
-## 安装
+## 下载
+
+在 [Releases](https://github.com/focalors215/mac/releases) 页面下载最新的 `macps-*.dmg`，双击打开后把 **macps** 拖进“应用程序”文件夹。支持 Apple 芯片和 Intel Mac（macOS 11 及以上）。
+
+这个应用没有经过 Apple 公证，第一次打开时 macOS 会提示“无法验证开发者”或“已损坏”。可以到 **系统设置 → 隐私与安全性** 里点 **仍要打开**，或者在终端运行：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/macps.app
+```
+
+## 从源码安装
 
 需要 Rust 工具链（`brew install rustup && rustup-init`，或者参考 <https://rustup.rs>）。
 
@@ -42,6 +52,11 @@ scripts/bundle-macos.sh --install
 
 - 不加 `--install` 只生成 `dist/macps.app`，不会安装
 - 加 `--universal` 会生成同时支持 Apple 芯片和 Intel 的通用版
+- 加 `--dmg` 会另外生成 `dist/macps-<版本>.dmg` 安装镜像
+
+### 发布新版本
+
+修改 `Cargo.toml` 里的 `version`，提交后推送对应的标签（例如 `v0.1.1`）。GitHub Actions 会在 macOS 上自动打包 DMG，并发布到 Releases（见 `.github/workflows/release.yml`）。
 
 ### 直接运行
 
@@ -81,5 +96,6 @@ cargo check --target aarch64-apple-darwin   # 在非 Mac 机器上检查 macOS �
 - `src/tty.rs`：查询进程的控制终端（macOS 上用 `proc_pidinfo`）
 - `src/actions.rs`：结束进程、打开目录等操作
 - `src/fmt.rs`：格式化工具
-- `scripts/bundle-macos.sh`：打包成 `.app`
+- `scripts/bundle-macos.sh`：打包成 `.app` / `.dmg`
+- `.github/workflows/release.yml`：推送标签时自动发布 DMG
 - `assets/icon.png`：应用图标

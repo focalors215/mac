@@ -14,7 +14,7 @@ set -uo pipefail
 APP="${1:-dist/macps.app}"
 OUT="${2:-dist/screenshots}"
 BIN="$APP/Contents/MacOS/macps"
-[[ -x "$BIN" ]] || { echo "找不到 $BIN，先运行 scripts/build-macos.sh" >&2; exit 1; }
+[[ -x "$BIN" ]] || { echo "找不到 ${BIN}，先运行 scripts/build-macos.sh" >&2; exit 1; }
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
@@ -102,5 +102,5 @@ for appearance in light dark; do
 done
 
 find "$OUT/screen" -type d -empty -delete 2>/dev/null || true
-echo "截图保存在 $OUT（失败 $failures 个）"
+echo "截图保存在 ${OUT}（失败 $failures 个）"
 exit 0

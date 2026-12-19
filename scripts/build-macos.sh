@@ -37,7 +37,7 @@ fi
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 
 # ---- 1. Rust 核心 → 静态库 → XCFramework ----
-echo "==> 编译 Rust 核心（$RUST_TARGET）"
+echo "==> 编译 Rust 核心（${RUST_TARGET}）"
 rustup target add "$RUST_TARGET" >/dev/null 2>&1 || true
 CARGO_FLAGS=(--lib --target "$RUST_TARGET")
 [[ $CONFIG == release ]] && CARGO_FLAGS+=(--release)
@@ -50,7 +50,7 @@ mkdir -p macos/Frameworks
 xcodebuild -create-xcframework -library "$LIB" -headers include -output "$XCF" >/dev/null
 
 # ---- 2. SwiftUI 前端 ----
-echo "==> 编译 SwiftUI 前端（$CONFIG）"
+echo "==> 编译 SwiftUI 前端（${CONFIG}）"
 swift build --package-path macos -c "$CONFIG" --arch arm64
 BIN_DIR="$(swift build --package-path macos -c "$CONFIG" --arch arm64 --show-bin-path)"
 

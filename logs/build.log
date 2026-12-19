@@ -1,0 +1,20 @@
+==> 编译 Rust 核心（aarch64-apple-darwin）
+   Compiling macps v0.1.0 (/Users/runner/work/mac/mac)
+    Finished `release` profile [optimized] target(s) in 2.06s
+==> 编译 SwiftUI 前端（release）
+Building for production...
+[Planning 1 / 37]
+[Planning deferred tasks]
+[1 / 1]
+[2 / 5]
+[3 / 6] macps-product
+[4 / 8]
+[5 / 8] macps-product
+[7 / 8] macps-product
+[8 / 8] macps-product
+Build complete! (31.24 sec)
+dist/macps.app: replacing existing signature
+==> 已生成 dist/macps.app
+==> 已生成 dist/macps-0.1.0.zip
+hdiutil: WARNING: 'hdiutil create -volname -format ...' is deprecated. Please use 'diskutil image create from/blank --volumeName --format ...' instead.
+==> 已生成 dist/macps-0.1.0.dmg

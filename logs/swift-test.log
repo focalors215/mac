@@ -1,0 +1,53 @@
+Building for debugging...
+[Computing dependencies]
+[Pre-planning 1 / 96]
+[Planning deferred tasks]
+[3 / 29]
+[5 / 17] macps-product
+[6 / 26]
+[10 / 26] macps-product
+[13 / 26] macps-product
+[15 / 27] Macps
+[17 / 30] Macps
+[21 / 30] macps-product
+[22 / 32] macps-product
+[24 / 33] Macps
+[28 / 33] MacpsTests-product
+[28 / 34] MacpsTests-product
+[31 / 37] MacpsTests-product
+[35 / 38] MacpsTests-product
+[36 / 38] MacpsTests-product
+Build complete! (14.50 sec)
+Test Suite 'All tests' started at 2026-12-19 02:54:21.296.
+Test Suite 'MacpsTests.xctest' started at 2026-12-19 02:54:21.297.
+Test Suite 'EngineTests' started at 2026-12-19 02:54:21.297.
+Test Case '-[MacpsTests.EngineTests testDemoEngineRoundTrip]' started.
+Test Case '-[MacpsTests.EngineTests testDemoEngineRoundTrip]' passed (0.004 seconds).
+Test Case '-[MacpsTests.EngineTests testLiveEngine]' started.
+Test Case '-[MacpsTests.EngineTests testLiveEngine]' passed (0.079 seconds).
+Test Case '-[MacpsTests.EngineTests testUnknownScenarioFails]' started.
+Test Case '-[MacpsTests.EngineTests testUnknownScenarioFails]' passed (0.000 seconds).
+Test Suite 'EngineTests' passed at 2026-12-19 02:54:21.382.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.083 (0.085) seconds
+Test Suite 'FormatTests' started at 2026-12-19 02:54:21.382.
+Test Case '-[MacpsTests.FormatTests testPathAbbreviation]' started.
+Test Case '-[MacpsTests.FormatTests testPathAbbreviation]' passed (0.000 seconds).
+Test Case '-[MacpsTests.FormatTests testStatus]' started.
+Test Case '-[MacpsTests.FormatTests testStatus]' passed (0.001 seconds).
+Test Suite 'FormatTests' passed at 2026-12-19 02:54:21.383.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'StoreTests' started at 2026-12-19 02:54:21.383.
+Test Case '-[MacpsTests.StoreTests testDirectoryDisambiguation]' started.
+Test Case '-[MacpsTests.StoreTests testDirectoryDisambiguation]' passed (0.000 seconds).
+Test Case '-[MacpsTests.StoreTests testSortKeyMapping]' started.
+Test Case '-[MacpsTests.StoreTests testSortKeyMapping]' passed (0.000 seconds).
+Test Suite 'StoreTests' passed at 2026-12-19 02:54:21.385.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'MacpsTests.xctest' passed at 2026-12-19 02:54:21.385.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.085 (0.087) seconds
+Test Suite 'All tests' passed at 2026-12-19 02:54:21.385.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.085 (0.089) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

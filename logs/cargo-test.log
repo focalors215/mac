@@ -1,0 +1,23 @@
+   Compiling macps v0.1.0 (/Users/runner/work/mac/mac)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.80s
+     Running unittests src/lib.rs (target/debug/build/macps/34713687b1e7cd4d/out/macps-34713687b1e7cd4d)
+
+running 9 tests
+test ffi::tests::demo_engine_roundtrip ... ok
+test ffi::tests::unknown_demo_is_null ... ok
+test procs::tests::background_view_and_mine ... ok
+test procs::tests::classify_paths ... ok
+test procs::tests::cwd_filter_and_directories ... ok
+test procs::tests::filter_and_sort ... ok
+test procs::tests::tree_layout ... ok
+test demo::tests::scenarios ... ok
+test ffi::tests::live_engine_works ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+   Doc-tests macps
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

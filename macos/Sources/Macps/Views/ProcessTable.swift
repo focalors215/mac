@@ -17,9 +17,21 @@ struct ProcessTable: View {
             TableColumn("名称", value: \.name) { row in
                 NameCell(row: row)
             }
-            .width(min: 150, ideal: 210)
+            .width(min: 120, ideal: 168)
             .customizationID("name")
             .disabledCustomizationBehavior(.visibility)
+
+            TableColumn("工作目录", value: \.directory) { row in
+                if let cwd = row.process.cwd {
+                    DirectoryLabel(path: cwd)
+                } else {
+                    Text(verbatim: "—")
+                        .foregroundStyle(.tertiary)
+                        .help(Text("读取不到。其他用户的进程需要以 root 身份运行 macps 才能查看。"))
+                }
+            }
+            .width(min: 120, ideal: 210)
+            .customizationID("directory")
 
             TableColumn("PID", value: \.pid) { row in
                 Text(verbatim: String(row.pid))
@@ -27,13 +39,13 @@ struct ProcessTable: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .width(min: 44, ideal: 56, max: 80)
+            .width(min: 44, ideal: 52, max: 80)
             .customizationID("pid")
 
             TableColumn("% CPU", value: \.cpu) { row in
                 CPUCell(value: row.cpu)
             }
-            .width(min: 52, ideal: 60, max: 88)
+            .width(min: 48, ideal: 56, max: 88)
             .customizationID("cpu")
 
             TableColumn("内存", value: \.memory) { row in
@@ -41,22 +53,22 @@ struct ProcessTable: View {
                     .monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .width(min: 60, ideal: 76, max: 110)
+            .width(min: 60, ideal: 72, max: 110)
             .customizationID("memory")
 
             TableColumn("运行时长", value: \.runTime) { row in
-                Text(Format.duration(row.runTime))
+                Text(Format.shortDuration(row.runTime))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .width(min: 64, ideal: 92, max: 140)
+            .width(min: 60, ideal: 76, max: 140)
             .customizationID("runTime")
 
             TableColumn("终端") { row in
                 TerminalCell(tty: row.process.tty)
             }
-            .width(min: 52, ideal: 64, max: 100)
+            .width(min: 48, ideal: 60, max: 100)
             .customizationID("tty")
 
             TableColumn("用户") { row in
@@ -68,18 +80,6 @@ struct ProcessTable: View {
             .customizationID("user")
             .defaultVisibility(.hidden)
 
-            TableColumn("工作目录", value: \.directory) { row in
-                if let cwd = row.process.cwd {
-                    DirectoryLabel(path: cwd)
-                } else {
-                    Text(verbatim: "—")
-                        .foregroundStyle(.tertiary)
-                        .help(Text("读取不到。其他用户的进程需要以 root 身份运行 macps 才能查看。"))
-                }
-            }
-            .width(min: 140, ideal: 260)
-            .customizationID("directory")
-
             TableColumn("命令") { row in
                 Text(row.process.displayCommand)
                     .font(Typography.tableMono)
@@ -87,7 +87,7 @@ struct ProcessTable: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
-            .width(min: 140, ideal: 380)
+            .width(min: 120, ideal: 320)
             .customizationID("command")
         } rows: {
             ForEach(store.rows) { row in
@@ -171,7 +171,7 @@ private struct TerminalCell: View {
                 .lineLimit(1)
         } else {
             Text("后台")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.tertiary)
                 .help(Text("没有控制终端：关掉终端窗口后仍会继续运行"))
         }
     }

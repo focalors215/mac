@@ -58,7 +58,8 @@ for appearance in light dark; do
     args=(${entry#*|})
     idfile="$(mktemp)"
     rm -f "$idfile"
-    "$BIN" "${args[@]}" --appearance "$appearance" \
+    # -ApplePersistenceIgnoreState：不恢复上一次截图留下的窗口状态（列宽、侧边栏等），保证每张图从同样的初始状态开始
+    "$BIN" "${args[@]}" --appearance "$appearance" -ApplePersistenceIgnoreState YES \
       --window-id-file "$idfile" --screenshot "$OUT/inapp/$appearance/$name.png" \
       >>"$LOG" 2>&1 &
     pid=$!

@@ -25,21 +25,24 @@ struct ProcessIcon: View {
     }
 }
 
-/// 工作目录：文件夹符号 + 缩写后的路径。路径过长时从开头截断，保留最有辨识度的末尾。
+/// 工作目录：文件夹符号 + 缩写后的路径。路径过长时从中间截断，
+/// 同时保留开头（在哪个根目录下）和最有辨识度的末尾（项目名）。
 struct DirectoryLabel: View {
     let path: String
     var font: Font = Typography.tableMono
+    /// 表格里每行都有文件夹符号，用次要颜色避免一整列蓝色；检查器里用强调色
+    var prominent = false
 
     var body: some View {
         HStack(spacing: Spacing.xs) {
             Image(systemName: Symbol.folder)
                 .symbolVariant(.fill)
-                .foregroundStyle(Palette.folder.opacity(0.85))
+                .foregroundStyle(prominent ? AnyShapeStyle(Palette.folder) : AnyShapeStyle(.tertiary))
                 .imageScale(.small)
             Text(Format.path(path))
                 .font(font)
                 .lineLimit(1)
-                .truncationMode(.head)
+                .truncationMode(.middle)
         }
         .help(path)
         .accessibilityElement(children: .combine)

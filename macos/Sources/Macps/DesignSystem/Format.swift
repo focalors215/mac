@@ -32,6 +32,17 @@ enum Format {
         return durationFormatter.string(from: TimeInterval(rounded)) ?? "\(seconds)s"
     }
 
+    /// 表格里用的紧凑运行时长：一天以内用“时:分:秒”（和活动监视器一致，等宽对齐），
+    /// 超过一天用“3天 2:14”。
+    static func shortDuration(_ seconds: Int) -> String {
+        let s = max(seconds, 0)
+        let days = s / 86_400, hours = s % 86_400 / 3_600, minutes = s % 3_600 / 60, secs = s % 60
+        let mm = minutes < 10 ? "0\(minutes)" : "\(minutes)"
+        if days > 0 { return String(localized: "\(days)天 \(hours):\(mm)") }
+        let ss = secs < 10 ? "0\(secs)" : "\(secs)"
+        return "\(hours):\(mm):\(ss)"
+    }
+
     /// sysinfo 在 macOS 上给出的进程状态
     static func status(_ raw: String) -> String {
         switch raw {

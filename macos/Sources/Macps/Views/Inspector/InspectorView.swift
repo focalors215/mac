@@ -8,6 +8,9 @@ struct InspectorView: View {
         let selected = store.selectedProcesses
         Group {
             switch selected.count {
+            case 0 where store.loadState != .ready:
+                // 加载中或读取失败时，内容区已经在说明情况，检查器保持安静
+                Color.clear
             case 0:
                 ContentUnavailableView {
                     Label("未选择进程", systemImage: "cursorarrow.rays")
@@ -349,8 +352,13 @@ private struct MultiSelectionDetail: View {
             }
 
             Section {
-                Button("拷贝工作目录", systemImage: Symbol.copy) { store.copyDirectories(of: processes) }
-                Button("拷贝命令") { store.copyCommands(of: processes) }
+                HStack(spacing: Spacing.m) {
+                    Button("拷贝工作目录", systemImage: Symbol.folder) { store.copyDirectories(of: processes) }
+                        .disabled(processes.allSatisfy { $0.cwd == nil })
+                    Button("拷贝命令", systemImage: Symbol.copy) { store.copyCommands(of: processes) }
+                    Spacer(minLength: 0)
+                }
+                .controlSize(.small)
             }
 
             Section {

@@ -1,0 +1,4 @@
+module MacpsCore {
+    header "macps.h"
+    export *
+}

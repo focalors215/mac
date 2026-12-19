@@ -261,6 +261,8 @@ pub struct Query {
     pub view: View,
     pub only_mine: bool,
     pub filter: String,
+    /// 只显示工作目录恰好是这个路径的进程（侧边栏“工作目录”分组）
+    pub cwd: Option<PathBuf>,
     pub sort: SortKey,
     pub reverse: bool,
     pub tree: bool,
@@ -286,6 +288,11 @@ pub fn matches(p: &ProcInfo, q: &Query, my_uid: u32, self_pid: u32) -> bool {
         return false;
     }
     if q.only_mine && p.uid != Some(my_uid) {
+        return false;
+    }
+    if let Some(dir) = &q.cwd
+        && p.cwd.as_ref() != Some(dir)
+    {
         return false;
     }
     if q.filter.is_empty() {
@@ -365,6 +372,31 @@ pub fn build_rows(procs: &[ProcInfo], q: &Query, my_uid: u32, self_pid: u32) -> 
     out
 }
 
+/// 按工作目录汇总命令行进程，返回 (目录, 进程数)，进程多的在前。
+/// 根目录 `/` 没有区分度，不计入。
+pub fn directories(
+    procs: &[ProcInfo],
+    only_mine: bool,
+    my_uid: u32,
+    self_pid: u32,
+) -> Vec<(PathBuf, usize)> {
+    let mut map: HashMap<&Path, usize> = HashMap::new();
+    for p in procs {
+        if p.pid == self_pid || p.kind != Kind::Cli || (only_mine && p.uid != Some(my_uid)) {
+            continue;
+        }
+        if let Some(c) = &p.cwd
+            && c.as_os_str() != "/"
+        {
+            *map.entry(c.as_path()).or_default() += 1;
+        }
+    }
+    let mut out: Vec<(PathBuf, usize)> =
+        map.into_iter().map(|(k, v)| (k.to_path_buf(), v)).collect();
+    out.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -394,6 +426,7 @@ mod tests {
             view: View::Cli,
             only_mine: false,
             filter: String::new(),
+            cwd: None,
             sort: SortKey::Cpu,
             reverse: false,
             tree: false,
@@ -481,5 +514,26 @@ mod tests {
             lines,
             ["launchd", "  zsh", "    cargo", "      rustc", "    node"]
         );
+    }
+
+    #[test]
+    fn cwd_filter_and_directories() {
+        let mut procs = vec![
+            p(10, 1, "node", 1.0),
+            p(11, 1, "vite", 2.0),
+            p(12, 1, "redis", 0.0),
+            p(13, 1, "launchd-ish", 0.0),
+        ];
+        procs[1].cwd = procs[0].cwd.clone();
+        procs[3].cwd = Some("/".into());
+        let dirs = directories(&procs, false, 501, 0);
+        assert_eq!(dirs[0], (PathBuf::from("/Users/me/node"), 2));
+        assert_eq!(dirs.len(), 2, "根目录不计入");
+
+        let mut qq = q();
+        qq.cwd = Some("/Users/me/node".into());
+        let rows = build_rows(&procs, &qq, 501, 0);
+        let names: Vec<_> = rows.iter().map(|r| procs[r.idx].name.as_str()).collect();
+        assert_eq!(names, ["vite", "node"]);
     }
 }

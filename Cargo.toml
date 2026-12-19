@@ -1,21 +1,19 @@
 [package]
 name = "macps"
 version = "0.1.0"
-description = "查看 Mac 后台命令行进程及其工作目录的终端任务管理器"
+description = "macps 核心：采集 macOS 进程及其工作目录，供 SwiftUI 前端调用"
 edition = "2024"
+
+[lib]
+name = "macps"
+crate-type = ["staticlib", "rlib"]
 
 [dependencies]
 anyhow = "1.0.105"
-eframe = "0.38"
-egui_extras = "0.38"
 libc = "0.2.191"
-sysinfo = "0.40.5"
+sysinfo = { version = "0.40.5", default-features = false, features = ["system", "user"] }
 
 [profile.release]
 lto = true
 strip = true
 codegen-units = 1
-
-# Linux 上（仅用于开发测试）用 OpenGL 渲染；macOS 默认用 wgpu（Metal）
-[target.'cfg(target_os = "linux")'.dependencies]
-eframe = { version = "0.38", features = ["glow"] }

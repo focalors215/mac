@@ -54,6 +54,7 @@ for appearance in light dark; do
   mkdir -p "$OUT/window/$appearance" "$OUT/inapp/$appearance" "$OUT/screen/$appearance"
   for entry in "${SCENARIOS[@]}"; do
     name="${entry%%|*}"
+   for attempt in 1 2; do
     # shellcheck disable=SC2206
     args=(${entry#*|})
     idfile="$(mktemp)"
@@ -77,7 +78,7 @@ for appearance in light dark; do
         screencapture -x "$OUT/screen/$appearance/$name.png" >>"$LOG" 2>&1 || true
       fi
     else
-      echo "超时：$appearance/$name 没有写出窗口 ID" | tee -a "$LOG"
+      echo "超时：$appearance/$name 没有写出窗口 ID（第 $attempt 次）" | tee -a "$LOG"
       # 记下卡住时各线程的调用栈，方便找原因
       mkdir -p "$OUT/hangs"
       sample "$pid" 2 -file "$OUT/hangs/$appearance-$name.txt" >/dev/null 2>&1 || true
@@ -92,6 +93,9 @@ for appearance in light dark; do
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
     rm -f "$idfile"
+    # 偶尔有一次启动慢、没赶上；重试一次，仍失败才算失败
+    [[ -f "$OUT/window/$appearance/$name.png" || -f "$OUT/inapp/$appearance/$name.png" ]] && break
+   done
 
     for kind in window inapp; do
       f="$OUT/$kind/$appearance/$name.png"

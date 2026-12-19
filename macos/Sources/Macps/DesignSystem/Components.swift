@@ -107,14 +107,14 @@ private struct FeedbackCapsule: View {
             Image(systemName: symbol)
                 .foregroundStyle(tint)
                 .symbolEffect(.bounce, value: feedback.id)
+            // 胶囊按文字收紧，不撑满可用宽度
             Text(feedback.message)
-                .lineLimit(2)
+                .lineLimit(1)
                 .fixedSize()
         }
         .font(.callout)
         .padding(.horizontal, Spacing.l + 2)
         .padding(.vertical, Spacing.s + 2)
-        .frame(maxWidth: 460)
         .glassEffect(.regular.interactive(), in: .capsule)
         .contentShape(.capsule)
         .onTapGesture { store.dismissFeedback() }

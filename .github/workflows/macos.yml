@@ -71,7 +71,7 @@ jobs:
           status=${PIPESTATUS[0]}
           set -e
           # 把 Swift 编译错误转成 GitHub 注释，便于在检查结果里直接查看
-          grep -E "^/.+:[0-9]+:[0-9]+: (error|warning):" logs/build.log | sort -u | head -60 | while IFS= read -r line; do
+          sed -E 's/\x1b\[[0-9;]*m//g' logs/build.log | grep -E "^/.+:[0-9]+:[0-9]+: (error|warning):" | sort -u | head -60 | while IFS= read -r line; do
             file="${line%%:*}"; rest="${line#*:}"
             ln="${rest%%:*}"; rest="${rest#*:}"
             col="${rest%%:*}"; rest="${rest#*: }"

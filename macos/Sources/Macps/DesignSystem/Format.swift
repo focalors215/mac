@@ -32,6 +32,18 @@ enum Format {
         return durationFormatter.string(from: TimeInterval(rounded)) ?? "\(seconds)s"
     }
 
+    /// sysinfo 在 macOS 上给出的进程状态
+    static func status(_ raw: String) -> String {
+        switch raw {
+        case "Runnable": String(localized: "运行中")
+        case "Sleeping": String(localized: "休眠")
+        case "Idle": String(localized: "空闲")
+        case "Stopped": String(localized: "已暂停")
+        case "Zombie": String(localized: "僵尸进程")
+        default: raw.isEmpty ? String(localized: "未知") : raw
+        }
+    }
+
     static func date(_ date: Date) -> String {
         date.formatted(date: .abbreviated, time: .shortened)
     }

@@ -70,9 +70,9 @@ fn build(s: &Spec) -> ProcInfo {
         start_time: NOW - s.run_secs,
         run_time: s.run_secs,
         status: if s.cpu > 5.0 {
-            "Run".into()
+            "Runnable".into()
         } else {
-            "Sleep".into()
+            "Sleeping".into()
         },
         tty: s.tty.map(Into::into),
         kind,

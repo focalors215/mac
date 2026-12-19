@@ -54,7 +54,7 @@ typedef struct {
 typedef struct {
     const MacpsRow *items;
     size_t len;
-    size_t counts[3];        // 同样条件下三个视图各自的进程数
+    size_t counts[3];        // 同样的“仅我的/搜索”条件下（不含 cwd），三个视图各自的进程数
 } MacpsRows;
 
 typedef struct {

@@ -1,0 +1,168 @@
+# 在 GitHub 的 macOS 27 / Xcode 27 机器上编译、测试、截图并打包 macps。
+#
+# - 推送分支、PR、手动运行：编译 → 测试 → 截图 → 打包 .app（zip + dmg），上传为 Artifacts
+# - 推送 v* 标签：另外发布到 GitHub Releases
+# - 推送事件（非 PR）还会把截图和日志推到 ci/screenshots 分支，方便不打开 Actions 页面也能查看
+name: macOS
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "ci/**"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: ${{ !startsWith(github.ref, 'refs/heads/ci/') }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 环境信息
+        run: |
+          mkdir -p logs
+          {
+            sw_vers
+            uname -m
+            xcodebuild -version
+            echo "SDK: $(xcrun --sdk macosx --show-sdk-version)"
+            swift --version
+            rustc --version
+            cargo --version
+            system_profiler SPDisplaysDataType 2>/dev/null | grep -E "Resolution|Display Type" || true
+          } 2>&1 | tee logs/environment.txt
+
+      - name: 缓存 Rust 和 SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+            macos/.build
+          key: macos-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'macos/Package.swift') }}
+          restore-keys: macos-${{ runner.arch }}-
+
+      - name: Rust 测试
+        run: |
+          set -o pipefail
+          rustup target add aarch64-apple-darwin
+          cargo test --locked 2>&1 | tee logs/cargo-test.log
+
+      - name: 编译并打包 macps.app
+        run: |
+          set +e
+          scripts/build-macos.sh --zip --dmg 2>&1 | tee logs/build.log
+          status=${PIPESTATUS[0]}
+          set -e
+          # 把 Swift 编译错误转成 GitHub 注释，便于在检查结果里直接查看
+          grep -E "^/.+:[0-9]+:[0-9]+: (error|warning):" logs/build.log | sort -u | head -60 | while IFS= read -r line; do
+            file="${line%%:*}"; rest="${line#*:}"
+            ln="${rest%%:*}"; rest="${rest#*:}"
+            col="${rest%%:*}"; rest="${rest#*: }"
+            level="${rest%%:*}"; msg="${rest#*: }"
+            echo "::${level} file=${file#$GITHUB_WORKSPACE/},line=${ln},col=${col}::${msg}"
+          done
+          exit $status
+
+      - name: Swift 测试
+        run: |
+          set -o pipefail
+          swift test --package-path macos 2>&1 | tee logs/swift-test.log
+
+      - name: 截图
+        run: scripts/screenshots.sh dist/macps.app dist/screenshots
+
+      - name: 上传应用
+        uses: actions/upload-artifact@v4
+        with:
+          name: macps-app
+          path: |
+            dist/*.zip
+            dist/*.dmg
+          if-no-files-found: error
+
+      - name: 上传截图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macps-screenshots
+          path: dist/screenshots
+          if-no-files-found: warn
+
+      - name: 上传日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macps-logs
+          path: logs
+          if-no-files-found: warn
+
+      - name: 把截图和日志推到 ci/screenshots 分支
+        if: always() && github.event_name == 'push'
+        run: |
+          set -e
+          dest="$(mktemp -d)"
+          mkdir -p "$dest/logs"
+          cp -R logs/. "$dest/logs/" 2>/dev/null || true
+          [[ -d dist/screenshots ]] && cp -R dist/screenshots "$dest/screenshots"
+          cat > "$dest/README.md" <<EOF
+          # CI 截图和日志
+
+          由 ${GITHUB_WORKFLOW} 自动生成，请勿手动修改。
+
+          - 来源提交：${GITHUB_SHA}
+          - 分支：${GITHUB_REF_NAME}
+          - 运行：${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          - 结果：${{ job.status }}
+          EOF
+          cd "$dest"
+          git init -q -b ci/screenshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "CI screenshots for ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci/screenshots
+
+      - name: 发布到 GitHub Releases
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [[ "${GITHUB_REF_NAME}" != "v${version}" ]]; then
+            echo "::error::标签 ${GITHUB_REF_NAME} 和 Cargo.toml 中的版本 ${version} 不一致"
+            exit 1
+          fi
+          cat > notes.md <<'EOF'
+          ## 下载安装
+
+          下载 `macps-*.dmg`，打开后把 **macps** 拖进“应用程序”文件夹。需要 macOS 27 和 Apple 芯片的 Mac。
+
+          这个应用没有经过 Apple 公证。第一次打开时如果被拦截，请到 **系统设置 → 隐私与安全性** 点 **仍要打开**，或者在终端运行：
+
+          ```bash
+          xattr -dr com.apple.quarantine /Applications/macps.app
+          ```
+          EOF
+          files=(dist/macps-"${version}".dmg dist/macps-"${version}".zip)
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" --title "macps ${version}" --notes-file notes.md
+          fi

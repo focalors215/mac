@@ -75,7 +75,7 @@ pub struct MacpsRow {
 pub struct MacpsRows {
     pub items: *const MacpsRow,
     pub len: usize,
-    /// 在同样的“仅我的/搜索/目录”条件下，三个视图各自的进程数
+    /// 在同样的“仅我的/搜索”条件下（不含工作目录），三个视图各自的进程数
     pub counts: [usize; 3],
 }
 
@@ -197,9 +197,11 @@ impl MacpsEngine {
             .collect();
         let mut counts = [0usize; 3];
         for (i, v) in View::ALL.iter().enumerate() {
+            // 计数用于侧边栏的视图徽标，所以不受“当前选中的工作目录”影响
             let vq = Query {
                 view: *v,
                 tree: false,
+                cwd: None,
                 ..q.clone()
             };
             counts[i] = self

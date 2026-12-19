@@ -17,7 +17,7 @@ struct ProcessTable: View {
             TableColumn("名称", value: \.name) { row in
                 NameCell(row: row)
             }
-            .width(min: 110, ideal: 150)
+            .width(min: 120, ideal: 180)
             .customizationID("name")
             .disabledCustomizationBehavior(.visibility)
 
@@ -30,7 +30,7 @@ struct ProcessTable: View {
                         .help(Text("读取不到。其他用户的进程需要以 root 身份运行 macps 才能查看。"))
                 }
             }
-            .width(min: 120, ideal: 190)
+            .width(min: 140, ideal: 230)
             .customizationID("directory")
 
             TableColumn("PID", value: \.pid) { row in
@@ -87,8 +87,10 @@ struct ProcessTable: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
-            .width(min: 80, ideal: 120)
+            .width(min: 120, ideal: 320)
             .customizationID("command")
+            // 命令完整显示在检查器里；表格默认把宽度留给名称和工作目录，需要时右键表头打开
+            .defaultVisibility(.hidden)
         } rows: {
             ForEach(store.rows) { row in
                 TableRow(row)

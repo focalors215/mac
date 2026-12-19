@@ -84,6 +84,8 @@ private struct ContentArea: View {
                     }
             }
         }
+        // 撑满内容区：底部的浮动反馈区按内容区定位，不能跟着加载指示器缩成一小块
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(Motion.state, value: store.loadState)
     }
 }

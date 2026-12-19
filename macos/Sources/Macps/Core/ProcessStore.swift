@@ -127,7 +127,8 @@ final class ProcessStore {
         refreshTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
-                if self.shouldRefresh {
+                // 第一次加载不受“暂停”影响：暂停的是更新，不是让列表一直空着
+                if self.shouldRefresh || self.loadState == .loading {
                     await self.refreshNow()
                 }
                 try? await Task.sleep(for: .seconds(self.effectiveInterval))

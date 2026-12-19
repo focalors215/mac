@@ -48,7 +48,12 @@ struct SettingsView: View {
                     }
                 } label: {
                     Text("查看所有进程的工作目录")
-                    Text("macOS 只允许读取自己的进程的工作目录。要查看其他用户和系统进程，请在“终端”中以 root 身份运行：\(Text(Self.rootCommand).font(.callout.monospaced()))")
+                    Text("macOS 只允许读取自己的进程的工作目录。要查看其他用户和系统进程，请在“终端”中以 root 身份运行下面的命令。")
+                    Text(verbatim: Self.rootCommand)
+                        .font(.callout.monospaced())
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .textSelection(.enabled)
                 }
             } header: {
                 Text("权限")

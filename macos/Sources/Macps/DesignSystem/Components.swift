@@ -109,7 +109,7 @@ private struct FeedbackCapsule: View {
                 .symbolEffect(.bounce, value: feedback.id)
             Text(feedback.message)
                 .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+                .fixedSize()
         }
         .font(.callout)
         .padding(.horizontal, Spacing.l + 2)
@@ -142,6 +142,8 @@ private struct PausedCapsule: View {
         }
         .font(.callout)
         .monospacedDigit()
+        .lineLimit(1)
+        .fixedSize()
         .padding(.leading, Spacing.l + 2)
         .padding(.trailing, Spacing.s)
         .padding(.vertical, Spacing.s)

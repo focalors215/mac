@@ -99,6 +99,8 @@ struct ProcessTable: View {
                     }
             }
         }
+        // 没有行时关掉斑马纹，空状态说明不会压在条纹上
+        .alternatingRowBackgrounds(store.rows.isEmpty ? .disabled : .enabled)
         .contextMenu(forSelectionType: UInt32.self) { ids in
             ProcessMenu(processes: ids.compactMap { store.process($0) }.sorted { $0.pid < $1.pid })
         } primaryAction: { ids in

@@ -41,13 +41,16 @@ private struct DirectoryRow: View {
     @Environment(ProcessStore.self) private var store
     let directory: DirectoryGroup
 
+    private var isHome: Bool { directory.path == Format.homeDirectory }
+
     var body: some View {
         Label {
-            Text(directory.displayName)
+            // 和访达一样，主目录不显示成“~”，而是给它一个名字
+            Text(isHome ? String(localized: "主目录") : directory.displayName)
                 .lineLimit(1)
                 .truncationMode(.middle)
         } icon: {
-            Image(systemName: directory.path == Format.homeDirectory ? "house" : Symbol.folder)
+            Image(systemName: isHome ? "house" : Symbol.folder)
         }
         .badge(directory.count)
         .help(Format.path(directory.path))

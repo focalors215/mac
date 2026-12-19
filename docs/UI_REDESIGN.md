@@ -185,7 +185,7 @@ actions.rs 发送信号                      Views/  DesignSystem/  App/
 ## 9. 真实截图的三轮审查
 
 截图全部来自 GitHub Actions 上的 macOS 27 机器（`scripts/screenshots.sh`，见 [VISUAL_TESTING.md](VISUAL_TESTING.md)），
-每轮修改后重新运行 CI，再看新截图。部分截图保存在 `docs/screenshots/after/`（来自提交 711e80a 的 CI 运行 50433207550），重构前的 egui 界面在 `docs/screenshots/before/`。
+每轮修改后重新运行 CI，再看新截图。部分截图保存在 `docs/screenshots/after/`（来自提交 2696ad7 的 CI 运行 50434194526），重构前的 egui 界面在 `docs/screenshots/before/`。
 
 ### 第 1 轮：信息架构和布局
 

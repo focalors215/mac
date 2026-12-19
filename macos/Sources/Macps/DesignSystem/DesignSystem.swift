@@ -38,8 +38,8 @@ enum Metrics {
     static let inspectorIcon: CGFloat = 40
     /// 树形视图每一级的缩进
     static let treeIndent: CGFloat = 14
-    static let sidebarWidth = (min: CGFloat(190), ideal: CGFloat(220), max: CGFloat(300))
-    static let inspectorWidth = (min: CGFloat(280), ideal: CGFloat(320), max: CGFloat(420))
+    static let sidebarWidth = (min: CGFloat(180), ideal: CGFloat(200), max: CGFloat(300))
+    static let inspectorWidth = (min: CGFloat(260), ideal: CGFloat(300), max: CGFloat(420))
     static let minimumWindow = CGSize(width: 900, height: 560)
     static let defaultWindow = CGSize(width: 1280, height: 800)
     /// 检查器里命令行文本框的最大高度，超出后在框内滚动

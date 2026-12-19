@@ -34,8 +34,16 @@ struct LaunchOptions {
 
     static let current = LaunchOptions(arguments: CommandLine.arguments)
 
+    /// 参数必须成对出现（`--键 值`），开关也要写值：`--tree YES`。
+    /// AppKit 会把命令行里落单的参数当成要打开的文件，这时 SwiftUI 不会创建主窗口。
     init(arguments: [String]) {
         var it = arguments.dropFirst().makeIterator()
+        func flag() -> Bool {
+            switch it.next()?.lowercased() {
+            case "no", "false", "0": false
+            default: true
+            }
+        }
         while let arg = it.next() {
             switch arg {
             case "--demo": demo = it.next()
@@ -50,8 +58,8 @@ struct LaunchOptions {
                     let parts = v.split(separator: "x").compactMap { Double($0) }
                     if parts.count == 2 { windowSize = CGSize(width: parts[0], height: parts[1]) }
                 }
-            case "--sidebar-hidden": sidebarHidden = true
-            case "--inspector-hidden": inspectorHidden = true
+            case "--sidebar-hidden": sidebarHidden = flag()
+            case "--inspector-hidden": inspectorHidden = flag()
             case "--view":
                 switch it.next() {
                 case "cli": sidebar = .scope(.commandLine)
@@ -63,11 +71,11 @@ struct LaunchOptions {
             case "--search": search = it.next()
             case "--select":
                 select = (it.next() ?? "").split(separator: ",").compactMap { UInt32($0) }
-            case "--tree": tree = true
-            case "--mine": onlyMine = true
-            case "--paused": paused = true
-            case "--confirm-quit": confirmQuit = true
-            case "--settings": openSettings = true
+            case "--tree": tree = flag()
+            case "--mine": onlyMine = flag()
+            case "--paused": paused = flag()
+            case "--confirm-quit": confirmQuit = flag()
+            case "--settings": openSettings = flag()
             case "--feedback": feedback = it.next()
             case "--screenshot": screenshot = it.next()
             case "--window-id-file": windowIDFile = it.next()

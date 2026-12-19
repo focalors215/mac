@@ -17,7 +17,7 @@ struct ProcessTable: View {
             TableColumn("名称", value: \.name) { row in
                 NameCell(row: row)
             }
-            .width(min: 120, ideal: 168)
+            .width(min: 110, ideal: 150)
             .customizationID("name")
             .disabledCustomizationBehavior(.visibility)
 
@@ -30,7 +30,7 @@ struct ProcessTable: View {
                         .help(Text("读取不到。其他用户的进程需要以 root 身份运行 macps 才能查看。"))
                 }
             }
-            .width(min: 120, ideal: 210)
+            .width(min: 120, ideal: 190)
             .customizationID("directory")
 
             TableColumn("PID", value: \.pid) { row in
@@ -39,13 +39,13 @@ struct ProcessTable: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .width(min: 44, ideal: 52, max: 80)
+            .width(min: 44, ideal: 50, max: 80)
             .customizationID("pid")
 
             TableColumn("% CPU", value: \.cpu) { row in
                 CPUCell(value: row.cpu)
             }
-            .width(min: 48, ideal: 56, max: 88)
+            .width(min: 48, ideal: 54, max: 88)
             .customizationID("cpu")
 
             TableColumn("内存", value: \.memory) { row in
@@ -53,7 +53,7 @@ struct ProcessTable: View {
                     .monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .width(min: 60, ideal: 72, max: 110)
+            .width(min: 60, ideal: 68, max: 110)
             .customizationID("memory")
 
             TableColumn("运行时长", value: \.runTime) { row in
@@ -62,13 +62,13 @@ struct ProcessTable: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .width(min: 60, ideal: 76, max: 140)
+            .width(min: 64, ideal: 74, max: 140)
             .customizationID("runTime")
 
             TableColumn("终端") { row in
                 TerminalCell(tty: row.process.tty)
             }
-            .width(min: 48, ideal: 60, max: 100)
+            .width(min: 48, ideal: 56, max: 100)
             .customizationID("tty")
 
             TableColumn("用户") { row in
@@ -87,7 +87,7 @@ struct ProcessTable: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
-            .width(min: 120, ideal: 320)
+            .width(min: 80, ideal: 120)
             .customizationID("command")
         } rows: {
             ForEach(store.rows) { row in

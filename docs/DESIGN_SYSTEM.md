@@ -44,8 +44,8 @@ macps 的设计原则只有一条：**先用系统给的，只在有明确理由
 | `tableIcon` | 16 | 表格和列表中的进程图标 |
 | `inspectorIcon` | 40 | 检查器头部图标 |
 | `treeIndent` | 14 | 树形视图每级缩进 |
-| `sidebarWidth` | 190 / 220 / 300 | 最小 / 理想 / 最大 |
-| `inspectorWidth` | 280 / 320 / 420 | 最小 / 理想 / 最大 |
+| `sidebarWidth` | 180 / 200 / 300 | 最小 / 理想 / 最大 |
+| `inspectorWidth` | 260 / 300 / 420 | 最小 / 理想 / 最大 |
 | `minimumWindow` | 900 × 560 | 最小窗口 |
 | `defaultWindow` | 1280 × 800 | 首次打开的窗口尺寸 |
 | `commandMaxHeight` | 132 | 检查器里命令行文本框的最大高度，超出后在框内滚动 |

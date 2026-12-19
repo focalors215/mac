@@ -53,18 +53,18 @@ dist/screenshots/
 | main-1440x900 | | 宽屏下的空间利用 |
 | main-1710x1112 | MacBook Air 15" 默认分辨率 | 大窗口下的比例 |
 | background | `--view bg` | 后台运行视图 |
-| all-tree | `--view all --tree` | 全部进程、树形缩进、系统进程和 App 的样式 |
+| all-tree | `--view all --tree YES` | 全部进程、树形缩进、系统进程和 App 的样式 |
 | directory | `--view dir:…/storefront` | 侧边栏选中工作目录 |
 | search | `--search postgres` | 搜索结果、侧边栏计数随搜索变化 |
 | search-empty | `--search zzzz` | 搜索无结果的空状态 |
-| sidebar-hidden | `--sidebar-hidden` | 收起侧边栏 |
-| inspector-hidden | `--inspector-hidden` | 收起检查器 |
+| sidebar-hidden | `--sidebar-hidden YES` | 收起侧边栏 |
+| inspector-hidden | `--inspector-hidden YES` | 收起检查器 |
 | no-selection | | 检查器的空状态 |
 | multi-select | `--select 1815,1902,1408` | 多选摘要 |
 | other-user | `--view all --select 158` | 无权限读取工作目录的说明 |
-| paused-feedback | `--paused --feedback …` | 底部两个玻璃胶囊融合 |
-| quit-confirm | `--confirm-quit` | 退出确认警告框 |
-| settings | `--settings` | 设置窗口 |
+| paused-feedback | `--paused YES --feedback …` | 底部两个玻璃胶囊融合 |
+| quit-confirm | `--confirm-quit YES` | 退出确认警告框 |
+| settings | `--settings YES` | 设置窗口 |
 | empty | `--demo empty --view bg` | 没有后台进程的空状态 |
 | loading | `--demo loading` | 第一次加载 |
 | error | `--demo error` | 引擎创建失败、重试按钮 |
@@ -86,14 +86,20 @@ dist/screenshots/
 | `--view cli\|bg\|all\|dir:<路径>` | 侧边栏选中项 |
 | `--select <pid,…>` | 选中的进程 |
 | `--search <文字>` | 搜索内容 |
-| `--tree` / `--mine` / `--paused` | 树形、仅我的、暂停 |
-| `--sidebar-hidden` / `--inspector-hidden` | 收起侧边栏 / 检查器 |
-| `--confirm-quit` | 对选中的进程弹出退出确认 |
-| `--settings` | 打开设置窗口 |
+| `--tree YES` / `--mine YES` / `--paused YES` | 树形、仅我的、暂停 |
+| `--sidebar-hidden YES` / `--inspector-hidden YES` | 收起侧边栏 / 检查器 |
+| `--confirm-quit YES` | 对选中的进程弹出退出确认 |
+| `--settings YES` | 打开设置窗口 |
 | `--feedback <文字>` | 显示一条常驻的反馈 |
 | `--window-id-file <路径>` | 写出主窗口的 windowNumber，给 `screencapture -l` 用 |
 | `--screenshot <路径>` | 用 cacheDisplay 截图并退出 |
 | `--settle <秒>` | 截图前等待的时间，默认 2.5 秒 |
+
+参数必须成对出现，开关也要写值（`YES` / `NO`）。AppKit 会把命令行里落单的参数当成要打开的文件，
+这时 SwiftUI 不会创建主窗口——第 1、2 轮 CI 里 6 个场景超时就是这个原因（用 `sample` 拿到的调用栈显示主线程空闲、没有窗口）。
+
+CI 的虚拟显示器默认 1024×768。工作流先用 `scripts/display-mode.swift` 切到 1920×1080；
+比屏幕还高的窗口（1710×1112）由截图辅助代码取消 `constrainFrameRect` 的限制，只在 `--demo` 截图时生效。
 
 ## 局限
 

@@ -56,7 +56,9 @@ scripts/bundle-macos.sh --install
 
 ### 发布新版本
 
-修改 `Cargo.toml` 里的 `version`，提交后推送对应的标签（例如 `v0.1.1`）。GitHub Actions 会在 macOS 上自动打包 DMG，并发布到 Releases（见 `.github/workflows/release.yml`）。
+修改 `Cargo.toml` 里的 `version`，提交后推送对应的标签（例如 `v0.1.1`）。GitHub Actions 会在 macOS 上自动打包 DMG，并发布到 Releases（见 `.github/workflows/build.yml`）。
+
+平时每次推送代码，Actions 也会自动打包一次 DMG：打开仓库的 Actions 页面，点进对应的运行记录，在页面底部的 Artifacts 里就能下载。
 
 ### 直接运行
 
@@ -97,5 +99,5 @@ cargo check --target aarch64-apple-darwin   # 在非 Mac 机器上检查 macOS �
 - `src/actions.rs`：结束进程、打开目录等操作
 - `src/fmt.rs`：格式化工具
 - `scripts/bundle-macos.sh`：打包成 `.app` / `.dmg`
-- `.github/workflows/release.yml`：推送标签时自动发布 DMG
+- `.github/workflows/build.yml`：每次推送时打包 DMG，推送标签时发布到 Releases
 - `assets/icon.png`：应用图标

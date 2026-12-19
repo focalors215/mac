@@ -206,7 +206,7 @@ impl Collector {
 }
 
 /// 视图：决定显示哪些进程。
-#[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum View {
     /// 所有命令行进程
     Cli,
@@ -226,17 +226,9 @@ impl View {
             View::All => "全部",
         }
     }
-
-    pub fn next(self) -> View {
-        match self {
-            View::Cli => View::Bg,
-            View::Bg => View::All,
-            View::All => View::Cli,
-        }
-    }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SortKey {
     Cpu,
     Mem,
@@ -258,17 +250,6 @@ impl SortKey {
         }
     }
 
-    pub fn next(self) -> SortKey {
-        match self {
-            SortKey::Cpu => SortKey::Mem,
-            SortKey::Mem => SortKey::Time,
-            SortKey::Time => SortKey::Pid,
-            SortKey::Pid => SortKey::Name,
-            SortKey::Name => SortKey::Dir,
-            SortKey::Dir => SortKey::Cpu,
-        }
-    }
-
     /// 数值类默认从大到小，文本类默认从小到大
     pub fn descending_by_default(self) -> bool {
         matches!(self, SortKey::Cpu | SortKey::Mem | SortKey::Time)
@@ -285,11 +266,11 @@ pub struct Query {
     pub tree: bool,
 }
 
-/// 表格中的一行：指向 `procs` 中的下标，以及树形模式下的前缀。
+/// 表格中的一行：指向 `procs` 中的下标，以及树形模式下的层级（根为 0）。
 #[derive(Clone, Debug)]
 pub struct Row {
     pub idx: usize,
-    pub prefix: String,
+    pub depth: usize,
 }
 
 pub fn matches(p: &ProcInfo, q: &Query, my_uid: u32, self_pid: u32) -> bool {
@@ -345,13 +326,7 @@ pub fn build_rows(procs: &[ProcInfo], q: &Query, my_uid: u32, self_pid: u32) -> 
     idxs.sort_by(|&a, &b| compare(&procs[a], &procs[b], q));
 
     if !q.tree {
-        return idxs
-            .into_iter()
-            .map(|idx| Row {
-                idx,
-                prefix: String::new(),
-            })
-            .collect();
+        return idxs.into_iter().map(|idx| Row { idx, depth: 0 }).collect();
     }
 
     // 树形：父进程不在当前结果里的，当作根节点
@@ -371,39 +346,21 @@ pub fn build_rows(procs: &[ProcInfo], q: &Query, my_uid: u32, self_pid: u32) -> 
         procs: &[ProcInfo],
         children: &HashMap<u32, Vec<usize>>,
         idx: usize,
-        prefix: &str,
-        branch: &str,
-        out: &mut Vec<Row>,
         depth: usize,
+        out: &mut Vec<Row>,
     ) {
-        out.push(Row {
-            idx,
-            prefix: format!("{prefix}{branch}"),
-        });
+        out.push(Row { idx, depth });
         if depth > 64 {
             return; // 防御：理论上不会有环
         }
-        let Some(kids) = children.get(&procs[idx].pid) else {
-            return;
-        };
-        let child_prefix = match branch {
-            "" => prefix.to_string(),
-            "└─ " => format!("{prefix}   "),
-            _ => format!("{prefix}│  "),
-        };
-        for (n, &k) in kids.iter().enumerate() {
-            let b = if n + 1 == kids.len() {
-                "└─ "
-            } else {
-                "├─ "
-            };
-            walk(procs, children, k, &child_prefix, b, out, depth + 1);
+        for &k in children.get(&procs[idx].pid).into_iter().flatten() {
+            walk(procs, children, k, depth + 1, out);
         }
     }
 
     let mut out = Vec::with_capacity(idxs.len());
     for r in roots {
-        walk(procs, &children, r, "", "", &mut out, 0);
+        walk(procs, &children, r, 0, &mut out);
     }
     out
 }
@@ -518,17 +475,11 @@ mod tests {
         let rows = build_rows(&procs, &qq, 501, 0);
         let lines: Vec<_> = rows
             .iter()
-            .map(|r| format!("{}{}", r.prefix, procs[r.idx].name))
+            .map(|r| format!("{}{}", "  ".repeat(r.depth), procs[r.idx].name))
             .collect();
         assert_eq!(
             lines,
-            [
-                "launchd",
-                "└─ zsh",
-                "   ├─ cargo",
-                "   │  └─ rustc",
-                "   └─ node"
-            ]
+            ["launchd", "  zsh", "    cargo", "      rustc", "    node"]
         );
     }
 }

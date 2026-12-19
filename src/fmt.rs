@@ -3,8 +3,6 @@
 use std::path::Path;
 use std::sync::OnceLock;
 
-use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
-
 pub fn mem(bytes: u64) -> String {
     const K: f64 = 1024.0;
     let b = bytes as f64;
@@ -71,50 +69,6 @@ pub fn path(p: &Path) -> String {
     s.into_owned()
 }
 
-/// 截断到指定显示宽度，保留末尾（路径的末尾通常最有用）。
-pub fn truncate_left(s: &str, width: usize) -> String {
-    if s.width() <= width {
-        return s.to_string();
-    }
-    if width == 0 {
-        return String::new();
-    }
-    let mut out = Vec::new();
-    let mut w = 1; // 给 '…' 留位置
-    for c in s.chars().rev() {
-        let cw = c.width().unwrap_or(0);
-        if w + cw > width {
-            break;
-        }
-        w += cw;
-        out.push(c);
-    }
-    out.push('…');
-    out.iter().rev().collect()
-}
-
-/// 截断到指定显示宽度，保留开头。
-pub fn truncate_right(s: &str, width: usize) -> String {
-    if s.width() <= width {
-        return s.to_string();
-    }
-    if width == 0 {
-        return String::new();
-    }
-    let mut out = String::new();
-    let mut w = 1;
-    for c in s.chars() {
-        let cw = c.width().unwrap_or(0);
-        if w + cw > width {
-            break;
-        }
-        w += cw;
-        out.push(c);
-    }
-    out.push('…');
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -127,15 +81,5 @@ mod tests {
         assert_eq!(duration(59), "00:00:59");
         assert_eq!(duration(3 * 3600 + 61), "03:01:01");
         assert_eq!(duration(2 * 86400 + 5 * 3600), "2d05h");
-    }
-
-    #[test]
-    fn truncation() {
-        assert_eq!(truncate_left("/a/b/c/d", 20), "/a/b/c/d");
-        assert_eq!(truncate_left("/aaaa/bbbb/project", 9), "…/project");
-        assert_eq!(truncate_right("hello world", 6), "hello…");
-        // 中文宽度为 2
-        assert_eq!(truncate_left("/用户/项目", 5), "…项目");
-        assert!(truncate_left("/用户/项目", 5).width() <= 5);
     }
 }

@@ -78,6 +78,9 @@ for appearance in light dark; do
       fi
     else
       echo "超时：$appearance/$name 没有写出窗口 ID" | tee -a "$LOG"
+      # 记下卡住时各线程的调用栈，方便找原因
+      mkdir -p "$OUT/hangs"
+      sample "$pid" 2 -file "$OUT/hangs/$appearance-$name.txt" >/dev/null 2>&1 || true
       failures=$((failures + 1))
     fi
 

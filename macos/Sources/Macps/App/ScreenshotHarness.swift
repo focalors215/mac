@@ -1,4 +1,5 @@
 import AppKit
+import ObjectiveC
 import SwiftUI
 
 /// 自动化截图测试用的辅助视图，只在 `--demo` 启动时起作用（见 docs/VISUAL_TESTING.md）。
@@ -80,11 +81,30 @@ struct ScreenshotHarness: NSViewRepresentable {
     @MainActor
     private static func resize(_ window: NSWindow, to size: CGSize) {
         guard let screen = window.screen ?? NSScreen.main else { return }
+        if size.height > screen.visibleFrame.height {
+            allowFramesLargerThanScreen(for: window)
+        }
         let visible = screen.visibleFrame
         let frame = NSRect(x: visible.minX + 20, y: visible.maxY - 20 - size.height,
                            width: size.width, height: size.height)
         window.setFrame(frame, display: true)
         log("屏幕 \(screen.frame.size)，可见区域 \(visible.size)，请求 \(size)，实际 \(window.frame.size)")
+    }
+
+    /// 只用于截图：让这个窗口不再被限制在屏幕可见区域内。
+    /// AppKit 在 setFrame 时会调用 constrainFrameRect(_:to:) 把窗口高度压到屏幕以内，
+    /// CI 的虚拟显示器只有 1024×768，放不下要求的 1280×800 等尺寸。
+    @MainActor
+    private static func allowFramesLargerThanScreen(for window: NSWindow) {
+        let selector = #selector(NSWindow.constrainFrameRect(_:to:))
+        let unconstrained: @convention(block) (NSWindow, NSRect, NSScreen?) -> NSRect = { _, rect, _ in rect }
+        let imp = imp_implementationWithBlock(unconstrained)
+        for cls in [NSWindow.self, type(of: window)] as [AnyClass] {
+            if let method = class_getInstanceMethod(cls, selector) {
+                method_setImplementation(method, imp)
+            }
+        }
+        log("已允许窗口超出屏幕可见区域")
     }
 
     private static func log(_ message: String) {

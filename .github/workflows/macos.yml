@@ -86,7 +86,10 @@ jobs:
           swift test --package-path macos 2>&1 | tee logs/swift-test.log
 
       - name: 截图
-        run: scripts/screenshots.sh dist/macps.app dist/screenshots
+        run: |
+          # 虚拟显示器默认 1024×768，先尽量换成能放下 1710×1112 窗口的分辨率
+          swift scripts/display-mode.swift 1710 1200 2>&1 | tee logs/display-mode.log || true
+          scripts/screenshots.sh dist/macps.app dist/screenshots
 
       - name: 上传应用
         uses: actions/upload-artifact@v4
